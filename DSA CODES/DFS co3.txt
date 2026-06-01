@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class RestaurantBranchDFS {
+
+    private int vertices;
+    private LinkedList<Integer>[] adjList;
+
+    // Constructor
+    RestaurantBranchDFS(int v) {
+        vertices = v;
+        adjList = new LinkedList[v];
+
+        for (int i = 0; i < v; i++) {
+            adjList[i] = new LinkedList<>();
+        }
+    }
+
+    // Add Connection Between Branches
+    void addEdge(int source, int destination) {
+        adjList[source].add(destination);
+        adjList[destination].add(source); // Undirected Graph
+    }
+
+    // DFS Traversal
+    void DFS(int branch, boolean[] visited) {
+
+        visited[branch] = true;
+        System.out.println("Branch " + branch);
+
+        for (int neighbor : adjList[branch]) {
+            if (!visited[neighbor]) {
+                DFS(neighbor, visited);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+
+        RestaurantBranchDFS graph = new RestaurantBranchDFS(5);
+
+        // Restaurant Branch Connections
+        graph.addEdge(0, 1);
+        graph.addEdge(0, 2);
+        graph.addEdge(1, 3);
+        graph.addEdge(2, 4);
+
+        boolean[] visited = new boolean[5];
+
+        System.out.println("Restaurant Branch Connectivity Using DFS");
+        System.out.println("----------------------------------------");
+        System.out.println("DFS Traversal Starting from Branch 0:");
+
+        graph.DFS(0, visited);
+    }
+}

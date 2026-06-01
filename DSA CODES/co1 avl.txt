@@ -1,0 +1,145 @@
+class MenuNode {
+    int menuId;
+    String dishName;
+    double price;
+    int height;
+    MenuNode left, right;
+
+    MenuNode(int menuId, String dishName, double price) {
+        this.menuId = menuId;
+        this.dishName = dishName;
+        this.price = price;
+        this.height = 1;
+    }
+}
+
+class AVLTree {
+
+    int height(MenuNode node) {
+        if (node == null)
+            return 0;
+        return node.height;
+    }
+
+    int getBalance(MenuNode node) {
+        if (node == null)
+            return 0;
+        return height(node.left) - height(node.right);
+    }
+
+    MenuNode rightRotate(MenuNode y) {
+        MenuNode x = y.left;
+        MenuNode T2 = x.right;
+
+        x.right = y;
+        y.left = T2;
+
+        y.height = Math.max(height(y.left), height(y.right)) + 1;
+        x.height = Math.max(height(x.left), height(x.right)) + 1;
+
+        return x;
+    }
+
+    MenuNode leftRotate(MenuNode x) {
+        MenuNode y = x.right;
+        MenuNode T2 = y.left;
+
+        y.left = x;
+        x.right = T2;
+
+        x.height = Math.max(height(x.left), height(x.right)) + 1;
+        y.height = Math.max(height(y.left), height(y.right)) + 1;
+
+        return y;
+    }
+
+    MenuNode insert(MenuNode node, int menuId, String dishName, double price) {
+
+        if (node == null)
+            return new MenuNode(menuId, dishName, price);
+
+        if (menuId < node.menuId)
+            node.left = insert(node.left, menuId, dishName, price);
+        else if (menuId > node.menuId)
+            node.right = insert(node.right, menuId, dishName, price);
+        else
+            return node;
+
+        node.height = 1 + Math.max(height(node.left), height(node.right));
+
+        int balance = getBalance(node);
+
+        // LL Rotation
+        if (balance > 1 && menuId < node.left.menuId)
+            return rightRotate(node);
+
+        // RR Rotation
+        if (balance < -1 && menuId > node.right.menuId)
+            return leftRotate(node);
+
+        // LR Rotation
+        if (balance > 1 && menuId > node.left.menuId) {
+            node.left = leftRotate(node.left);
+            return rightRotate(node);
+        }
+
+        // RL Rotation
+        if (balance < -1 && menuId < node.right.menuId) {
+            node.right = rightRotate(node.right);
+            return leftRotate(node);
+        }
+
+        return node;
+    }
+
+    MenuNode search(MenuNode root, int menuId) {
+        if (root == null || root.menuId == menuId)
+            return root;
+
+        if (menuId < root.menuId)
+            return search(root.left, menuId);
+
+        return search(root.right, menuId);
+    }
+
+    void inorder(MenuNode root) {
+        if (root != null) {
+            inorder(root.left);
+            System.out.println(
+                    "Menu ID: " + root.menuId +
+                    ", Dish: " + root.dishName +
+                    ", Price: ₹" + root.price);
+            inorder(root.right);
+        }
+    }
+}
+
+public class RestaurantMenuAVL {
+
+    public static void main(String[] args) {
+
+        AVLTree tree = new AVLTree();
+        MenuNode root = null;
+
+        root = tree.insert(root, 101, "Veg Biryani", 180);
+        root = tree.insert(root, 105, "Paneer Butter Masala", 220);
+        root = tree.insert(root, 103, "French Fries", 120);
+        root = tree.insert(root, 110, "Chocolate Brownie", 150);
+        root = tree.insert(root, 108, "Cold Coffee", 90);
+
+        System.out.println("Restaurant Menu (Sorted):");
+        tree.inorder(root);
+
+        System.out.println("\nSearching Menu ID 103:");
+
+        MenuNode result = tree.search(root, 103);
+
+        if (result != null) {
+            System.out.println("Found!");
+            System.out.println("Dish Name: " + result.dishName);
+            System.out.println("Price: ₹" + result.price);
+        } else {
+            System.out.println("Menu Item Not Found");
+        }
+    }
+}

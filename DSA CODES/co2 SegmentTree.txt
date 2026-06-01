@@ -1,0 +1,86 @@
+public class HotelRoomSegmentTree {
+
+    int[] tree;
+    int n;
+
+    // Constructor
+    public HotelRoomSegmentTree(int[] rooms) {
+        n = rooms.length;
+        tree = new int[4 * n];
+        build(rooms, 0, n - 1, 0);
+    }
+
+    // Build Segment Tree
+    void build(int[] rooms, int start, int end, int node) {
+
+        if (start == end) {
+            tree[node] = rooms[start];
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        build(rooms, start, mid, 2 * node + 1);
+        build(rooms, mid + 1, end, 2 * node + 2);
+
+        tree[node] = tree[2 * node + 1] + tree[2 * node + 2];
+    }
+
+    // Range Query
+    int query(int start, int end, int l, int r, int node) {
+
+        if (l <= start && end <= r)
+            return tree[node];
+
+        if (end < l || start > r)
+            return 0;
+
+        int mid = (start + end) / 2;
+
+        return query(start, mid, l, r, 2 * node + 1)
+                + query(mid + 1, end, l, r, 2 * node + 2);
+    }
+
+    // Update Room Status
+    void update(int start, int end, int index, int value, int node) {
+
+        if (start == end) {
+            tree[node] = value;
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        if (index <= mid)
+            update(start, mid, index, value, 2 * node + 1);
+        else
+            update(mid + 1, end, index, value, 2 * node + 2);
+
+        tree[node] = tree[2 * node + 1] + tree[2 * node + 2];
+    }
+
+    public static void main(String[] args) {
+
+        // 1 = Occupied, 0 = Available
+        int[] rooms = {1, 0, 1, 1, 0, 1, 0, 1};
+
+        HotelRoomSegmentTree hotel = new HotelRoomSegmentTree(rooms);
+
+        System.out.println("Hotel Room Booking Management System");
+        System.out.println("-----------------------------------");
+
+        int occupied = hotel.query(0, hotel.n - 1, 1, 5, 0);
+
+        System.out.println("Occupied Rooms from Room 2 to Room 6: "
+                + occupied);
+
+        System.out.println("\nUpdating Room 5 as Occupied...");
+
+        hotel.update(0, hotel.n - 1, 4, 1, 0);
+
+        occupied = hotel.query(0, hotel.n - 1, 1, 5, 0);
+
+        System.out.println("Occupied Rooms from Room 2 to Room 6 after update: "
+                + occupied);
+    }
+}
